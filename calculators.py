@@ -556,8 +556,62 @@ def calculate_pecarn(age_months, gcs, altered_mental_status,
                            preference'
            low          → 'CT scan NOT recommended'
     """
-    # TODO: Students — implement this function
-    raise NotImplementedError(
-        "calculate_pecarn() is not yet implemented. "
-        "Please implement this function according to the docstring."
-    )
+    if gcs < 3 or gcs > 15:
+        raise ValueError("gcs must be between 3 and 15 (inclusive).")
+
+    if age_months < 24:
+        high_risk = (
+            gcs < 15
+            or bool(palpable_skull_fracture)
+            or bool(altered_mental_status)
+        )
+        intermediate_risk = (
+            bool(loss_of_consciousness)
+            or scalp_hematoma_location == "non-frontal"
+            or bool(severe_mechanism)
+            or bool(vomiting)
+        )
+    else:
+        high_risk = (
+            gcs < 15
+            or bool(signs_basal_skull_fracture)
+            or bool(altered_mental_status)
+        )
+        intermediate_risk = (
+            bool(loss_of_consciousness)
+            or bool(vomiting)
+            or bool(severe_mechanism)
+            or bool(severe_headache)
+        )
+
+    if high_risk:
+        risk_level = "high"
+        recommendation = "CT scan recommended"
+        interpretation = (
+            "PECARN high risk: Findings are associated with increased risk of "
+            "clinically important traumatic brain injury. Obtain CT imaging."
+        )
+    elif intermediate_risk:
+        risk_level = "intermediate"
+        recommendation = (
+            "CT scan versus observation: individualise based on physician "
+            "experience, multiple vs isolated findings, worsening symptoms, "
+            "age < 3 months, parental preference"
+        )
+        interpretation = (
+            "PECARN intermediate risk: Consider CT versus observation based "
+            "on clinical trajectory and shared decision-making with caregivers."
+        )
+    else:
+        risk_level = "low"
+        recommendation = "CT scan NOT recommended"
+        interpretation = (
+            "PECARN low risk: Very low probability of clinically important "
+            "traumatic brain injury; CT can be safely avoided."
+        )
+
+    return {
+        "risk_level": risk_level,
+        "recommendation": recommendation,
+        "interpretation": interpretation,
+    }
